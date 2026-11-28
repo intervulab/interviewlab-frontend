@@ -1,13 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+type SpeechRecognitionResultItem = {
+  transcript?: string;
+};
+
+type SpeechRecognitionResultEntry = {
+  isFinal: boolean;
+  0?: SpeechRecognitionResultItem;
+};
+
+type SpeechRecognitionEventLike = {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResultEntry>;
+};
+
+type SpeechRecognitionErrorEventLike = {
+  error?: string;
+};
 
 type SpeechRecognitionLike = {
   continuous: boolean;
   interimResults: boolean;
   lang: string;
-  onresult: ((event: SpeechRecognitionEvent) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
@@ -23,11 +41,17 @@ function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+const noopSubscribe = () => () => {};
+
 /**
  * Browser speech-to-text while the user records an answer (Chromium / Brave).
  */
 export function useSpeechRecognition() {
-  const [supported, setSupported] = useState(false);
+  const supported = useSyncExternalStore(
+    noopSubscribe,
+    () => getSpeechRecognitionCtor() != null,
+    () => false
+  );
   const [listening, setListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState("");
   const [finalTranscript, setFinalTranscript] = useState("");
@@ -36,10 +60,6 @@ export function useSpeechRecognition() {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const finalPartsRef = useRef<string[]>([]);
   const wantListenRef = useRef(false);
-
-  useEffect(() => {
-    setSupported(getSpeechRecognitionCtor() != null);
-  }, []);
 
   const syncFinalState = useCallback(() => {
     setFinalTranscript(finalPartsRef.current.join(" ").trim());
@@ -83,7 +103,7 @@ export function useSpeechRecognition() {
     wantListenRef.current = true;
 
     const attachHandlers = (recognition: SpeechRecognitionLike) => {
-      recognition.onresult = (event: SpeechRecognitionEvent) => {
+      recognition.onresult = (event: SpeechRecognitionEventLike) => {
         let interim = "";
         for (let i = event.resultIndex; i < event.results.length; i += 1) {
           const piece = event.results[i][0]?.transcript ?? "";
@@ -97,7 +117,7 @@ export function useSpeechRecognition() {
         syncFinalState();
       };
 
-      recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+      recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
         const code = event.error || "unknown";
         if (code === "no-speech" || code === "aborted") return;
         if (code === "network") {

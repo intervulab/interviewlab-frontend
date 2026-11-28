@@ -1,47 +1,103 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { Menu } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { getStoredUser, USER_UPDATED_EVENT } from "@/lib/auth-storage";
 
-export function Header() {
+const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
+  dashboard: {
+    title: "Dashboard",
+    subtitle: "Overview & readiness telemetry",
+  },
+  practice: {
+    title: "Practice Studio",
+    subtitle: "Configure and launch an AI session",
+  },
+  interviews: {
+    title: "Session History",
+    subtitle: "Review transcripts & evaluations",
+  },
+  passport: {
+    title: "Skill Passport",
+    subtitle: "8-dimension capability profile",
+  },
+  resume: {
+    title: "Resume Context",
+    subtitle: "Personalize prompts from your background",
+  },
+  settings: {
+    title: "Settings",
+    subtitle: "Profile, microphone & appearance",
+  },
+};
+
+interface HeaderProps {
+  onMenuClick?: () => void;
+}
+
+export function Header({ onMenuClick }: HeaderProps) {
   const pathname = usePathname();
-  
-  // Create a cool glitchy timecode effect
-  const [time, setTime] = useState("");
+  const [initials, setInitials] = useState("IL");
+
   useEffect(() => {
-    const interval = setInterval(() => {
-      const d = new Date();
-      setTime(
-        `${d.getHours().toString().padStart(2, "0")}:${d.getMinutes().toString().padStart(2, "0")}:${d.getSeconds().toString().padStart(2, "0")}:${Math.floor(d.getMilliseconds() / 10).toString().padStart(2, "0")}`
-      );
-    }, 40);
-    return () => clearInterval(interval);
+    const syncInitials = () => {
+      const user = getStoredUser();
+      if (user) {
+        const f = user.profile?.firstName?.[0] || "";
+        const l = user.profile?.lastName?.[0] || "";
+        const computed = (f + l).toUpperCase() || user.email[0]?.toUpperCase() || "U";
+        setInitials(computed);
+      }
+    };
+    syncInitials();
+    window.addEventListener(USER_UPDATED_EVENT, syncInitials);
+    return () => window.removeEventListener(USER_UPDATED_EVENT, syncInitials);
   }, []);
 
-  // Format the path nicely
-  const title = pathname.split("/").filter(Boolean).pop()?.toUpperCase() || "DASHBOARD";
+  const segment = pathname.split("/").filter(Boolean)[0] || "dashboard";
+  const meta = ROUTE_TITLES[segment] ?? {
+    title: segment.charAt(0).toUpperCase() + segment.slice(1),
+    subtitle: "InterviewLab Workspace",
+  };
 
   return (
-    <header className="sticky top-0 z-[var(--z-sticky)] flex h-24 items-center justify-between border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/80 px-10 backdrop-blur-xl">
-      <div className="flex items-center gap-6">
-        <h1 className="text-4xl font-black uppercase tracking-tighter text-[var(--color-text-primary)] font-[family-name:var(--font-display)]">
-          {title}
-        </h1>
-        <div className="h-6 w-px bg-[var(--color-border-default)]" />
-        <span className="font-mono text-sm font-bold text-[var(--color-brand-400)] tracking-[0.2em]">
-          &gt; STATUS: NOMINAL
-        </span>
+    <header className="sticky top-0 z-[var(--z-sticky)] flex h-16 shrink-0 items-center justify-between border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/85 px-5 lg:px-8 backdrop-blur-xl">
+      <div className="flex items-center gap-3.5 min-w-0">
+        {onMenuClick && (
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Open navigation"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] lg:hidden"
+          >
+            <Menu className="h-4 w-4" />
+          </button>
+        )}
+        <div className="min-w-0">
+          <h1 className="truncate font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight text-[var(--color-text-primary)]">
+            {meta.title}
+          </h1>
+          <p className="hidden sm:block truncate text-xs text-[var(--color-text-tertiary)]">
+            {meta.subtitle}
+          </p>
+        </div>
       </div>
 
-      <div className="flex items-center gap-8">
-        <div className="font-mono text-lg font-bold text-[var(--color-text-secondary)] tracking-widest tabular-nums w-[140px] text-right">
-          {time}
+      <div className="flex items-center gap-3">
+        <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] px-3 py-1.5 text-xs text-[var(--color-text-secondary)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent-400)]" />
+          <span className="font-mono text-[11px]">Engine Ready</span>
         </div>
-        
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-surface-2)] border border-[var(--color-border-default)] font-bold text-[var(--color-text-primary)] font-[family-name:var(--font-display)] text-xl">
-            U
-          </div>
+
+        <ThemeToggle />
+
+        <div
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border-default)] bg-[var(--color-surface-2)] font-[family-name:var(--font-display)] text-xs font-semibold text-[var(--color-text-primary)]"
+          aria-label="User avatar"
+        >
+          {initials}
         </div>
       </div>
     </header>

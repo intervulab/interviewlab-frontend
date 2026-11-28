@@ -173,7 +173,9 @@ export function useAudioCapture(options: UseAudioCaptureOptions = {}) {
   }, [setAudioState]);
 
   const stopRecordingRef = useRef(stopRecording);
-  stopRecordingRef.current = stopRecording;
+  useEffect(() => {
+    stopRecordingRef.current = stopRecording;
+  }, [stopRecording]);
 
   // Cleanup on unmount only — avoid re-running when stopRecording identity changes.
   useEffect(() => {

@@ -7,10 +7,12 @@ export const metadata: Metadata = {
 
 export default function RegisterPage() {
   return (
-    <div className="w-full max-w-sm animate-fade-in-up">
-      <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">Create your account</h1>
-      <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-        Start mastering interviews in under 2 minutes.
+    <div className="w-full animate-fade-in-up">
+      <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-[var(--color-text-primary)]">
+        Create your account
+      </h1>
+      <p className="mt-1.5 text-sm text-[var(--color-text-secondary)]">
+        Calibrate your role and start practicing in under 2 minutes.
       </p>
       <RegisterForm />
     </div>

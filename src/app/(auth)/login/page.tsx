@@ -7,9 +7,11 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <div className="w-full max-w-sm animate-fade-in-up">
-      <h1 className="text-2xl font-bold font-[family-name:var(--font-display)]">Welcome back</h1>
-      <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+    <div className="w-full animate-fade-in-up">
+      <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-[var(--color-text-primary)]">
+        Welcome back
+      </h1>
+      <p className="mt-1.5 text-sm text-[var(--color-text-secondary)]">
         Sign in to continue your interview preparation.
       </p>
       <LoginForm />

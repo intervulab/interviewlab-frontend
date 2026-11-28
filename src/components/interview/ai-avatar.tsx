@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { Brain } from "lucide-react";
 
 interface AIAvatarProps {
   isSpeaking: boolean;
@@ -8,89 +9,107 @@ interface AIAvatarProps {
 }
 
 export function AIAvatar({ isSpeaking, isProcessing }: AIAvatarProps) {
-  // Glow intensity
   const glowVariants = {
     idle: {
       scale: 1,
-      opacity: 0.2,
+      opacity: 0.16,
       transition: { repeat: Infinity, repeatType: "reverse" as const, duration: 3 },
     },
     speaking: {
-      scale: [1, 1.4, 1.1, 1.3, 1],
-      opacity: [0.3, 0.8, 0.5, 0.7, 0.3],
-      transition: { repeat: Infinity, duration: 1.2, ease: "easeInOut" as const },
+      scale: [1, 1.25, 1.08, 1.2, 1],
+      opacity: [0.25, 0.55, 0.35, 0.5, 0.25],
+      transition: { repeat: Infinity, duration: 1.4, ease: "easeInOut" as const },
     },
     processing: {
       scale: 1.1,
-      opacity: 0.6,
-      transition: { repeat: Infinity, duration: 2, ease: "linear" as const },
+      opacity: 0.4,
+      transition: { repeat: Infinity, duration: 1.8, ease: "easeInOut" as const },
     },
   };
 
-  const orbColor = isSpeaking 
-    ? "var(--color-brand-500)" // Lime
-    : isProcessing 
-      ? "var(--color-accent-400)" // Blue
-      : "var(--color-surface-4)"; // Dim grey
+  const orbColor = isSpeaking
+    ? "var(--color-accent-400)"
+    : isProcessing
+      ? "var(--color-brand-400)"
+      : "var(--color-brand-500)";
 
   const currentState = isSpeaking ? "speaking" : isProcessing ? "processing" : "idle";
+  const statusLabel = isSpeaking
+    ? "AI Speaking"
+    : isProcessing
+      ? "Evaluating Response"
+      : "Listening";
 
   return (
-    <div className="relative flex h-80 w-80 items-center justify-center">
-      
-      {/* ── Outer Ambient Glow ── */}
-      <motion.div
-        className="absolute inset-0 rounded-full blur-[60px]"
-        style={{ backgroundColor: orbColor }}
-        variants={glowVariants}
-        initial="idle"
-        animate={currentState}
-      />
+    <div className="flex flex-col items-center gap-3">
+      <div className="relative flex h-44 w-44 sm:h-52 sm:w-52 items-center justify-center">
+        {/* Outer Ambient Glow */}
+        <motion.div
+          className="absolute inset-4 rounded-full blur-[44px]"
+          style={{ backgroundColor: orbColor }}
+          variants={glowVariants}
+          initial="idle"
+          animate={currentState}
+        />
 
-      {/* ── Orbital Rings ── */}
-      <motion.div
-        className="absolute h-64 w-64 rounded-full border border-dashed border-[var(--color-text-secondary)] opacity-20"
-        animate={{ rotate: 360 }}
-        transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
-      />
-      <motion.div
-        className="absolute h-56 w-56 rounded-full border border-[var(--color-text-secondary)] opacity-10"
-        animate={{ rotate: -360 }}
-        transition={{ repeat: Infinity, duration: 15, ease: "linear" }}
-      />
-      <motion.div
-        className="absolute h-[70%] w-[70%] rounded-full border-[2px] border-t-transparent border-l-transparent"
-        style={{ borderColor: orbColor }}
-        animate={{ 
-          rotate: isProcessing ? 720 : 360,
-          scale: isSpeaking ? [1, 1.1, 1] : 1
-        }}
-        transition={{ 
-          rotate: { repeat: Infinity, duration: isProcessing ? 1 : 4, ease: "linear" },
-          scale: { repeat: Infinity, duration: 0.5 }
-        }}
-      />
-
-      {/* ── Central Neural Core ── */}
-      <motion.div 
-        className="relative flex h-32 w-32 items-center justify-center rounded-full bg-black shadow-[inset_0_0_20px_rgba(255,255,255,0.2)] z-10 overflow-hidden border border-[var(--color-border-subtle)]"
-        animate={{
-          scale: isSpeaking ? [1, 1.15, 1] : 1,
-        }}
-        transition={{ repeat: Infinity, duration: 1, ease: "easeInOut" }}
-      >
-        <motion.div 
-          className="absolute inset-0 bg-gradient-to-tr opacity-50 mix-blend-overlay"
-          style={{ 
-            backgroundImage: `linear-gradient(to top right, black, ${orbColor})` 
+        {/* Orbital Rings */}
+        <motion.div
+          className="absolute h-40 w-40 sm:h-48 sm:w-48 rounded-full border border-dashed border-[var(--color-border-strong)] opacity-50"
+          animate={{ rotate: 360 }}
+          transition={{ repeat: Infinity, duration: 24, ease: "linear" }}
+        />
+        <motion.div
+          className="absolute h-32 w-32 sm:h-38 sm:w-38 rounded-full border border-[var(--color-border-default)] opacity-60"
+          animate={{ rotate: -360 }}
+          transition={{ repeat: Infinity, duration: 18, ease: "linear" }}
+        />
+        <motion.div
+          className="absolute h-28 w-28 sm:h-32 sm:w-32 rounded-full border-2 opacity-80"
+          style={{
+            borderTopColor: "transparent",
+            borderLeftColor: "transparent",
+            borderRightColor: orbColor,
+            borderBottomColor: orbColor,
           }}
           animate={{
-            rotate: 360
+            rotate: isProcessing ? 720 : 360,
+            scale: isSpeaking ? [1, 1.07, 1] : 1,
           }}
-          transition={{ repeat: Infinity, duration: 3, ease: "linear" }}
+          transition={{
+            rotate: {
+              repeat: Infinity,
+              duration: isProcessing ? 1.2 : 6,
+              ease: "linear",
+            },
+            scale: { repeat: Infinity, duration: 0.7 },
+          }}
         />
-        <div className="h-12 w-12 rounded-full blur-md" style={{ backgroundColor: orbColor }} />
-      </motion.div>
+
+        {/* Central Neural Core */}
+        <motion.div
+          className="relative z-10 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center overflow-hidden rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface-1)] shadow-[inset_0_1px_12px_oklch(1_0_0_/_0.08)]"
+          animate={{
+            scale: isSpeaking ? [1, 1.08, 1] : 1,
+          }}
+          transition={{ repeat: Infinity, duration: 1.1, ease: "easeInOut" }}
+        >
+          <div
+            className="absolute inset-0 opacity-25"
+            style={{
+              background: `radial-gradient(circle at 35% 35%, ${orbColor}, transparent 70%)`,
+            }}
+          />
+          <Brain className="relative z-10 h-7 w-7 text-[var(--color-text-primary)]" />
+        </motion.div>
+      </div>
+
+      <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--color-text-secondary)]">
+        <span
+          className="h-1.5 w-1.5 rounded-full animate-pulse"
+          style={{ backgroundColor: orbColor }}
+        />
+        {statusLabel}
+      </span>
     </div>
   );
 }

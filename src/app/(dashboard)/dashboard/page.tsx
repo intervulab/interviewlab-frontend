@@ -1,126 +1,292 @@
 "use client";
 
-import { TiltCard3D } from "@/components/shared/tilt-card-3d";
-import { MagneticButton } from "@/components/shared/magnetic-button";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  Activity,
+  ArrowRight,
+  Award,
+  Code2,
+  Flame,
+  Layers,
+  MessageSquare,
+  Mic,
+  Sparkles,
+  TrendingUp,
+  Users,
+  Workflow,
+} from "lucide-react";
 import { ROUTES } from "@/lib/constants";
+import { getStoredUser } from "@/lib/auth-storage";
+import { GlowCard } from "@/components/animations/glow-card";
+import { TiltCard3D } from "@/components/shared/tilt-card-3d";
+
+const tracks = [
+  {
+    id: "system_design",
+    title: "System Design",
+    desc: "Distributed architecture, capacity estimation, partitioning, and live canvas evaluation.",
+    duration: "45 mins",
+    icon: Workflow,
+    badge: "Interactive Canvas",
+    accent: "text-[var(--color-brand-400)] bg-[var(--color-brand-500)]/12 border-[var(--color-brand-500)]/20",
+  },
+  {
+    id: "behavioral",
+    title: "Behavioral & STAR",
+    desc: "Leadership principles, conflict resolution, ownership stories, and communication clarity.",
+    duration: "30 mins",
+    icon: MessageSquare,
+    badge: "Voice Telemetry",
+    accent: "text-[var(--color-accent-400)] bg-[var(--color-accent-500)]/12 border-[var(--color-accent-500)]/20",
+  },
+  {
+    id: "technical",
+    title: "Technical & DSA",
+    desc: "Algorithmic reasoning, complexity trade-offs, and multi-agent edge-case probing.",
+    duration: "40 mins",
+    icon: Code2,
+    badge: "Devil's Advocate",
+    accent: "text-[var(--color-warning-400)] bg-[var(--color-warning-500)]/12 border-[var(--color-warning-500)]/20",
+  },
+  {
+    id: "hr",
+    title: "HR & Culture Fit",
+    desc: "Motivation framing, career trajectory narrative, and compensation/role alignment.",
+    duration: "20 mins",
+    icon: Users,
+    badge: "Confidence HUD",
+    accent: "text-[var(--color-brand-300)] bg-[var(--color-brand-500)]/10 border-[var(--color-brand-500)]/20",
+  },
+];
 
 export default function DashboardPage() {
+  const [firstName, setFirstName] = useState<string>("");
+  const [targetRole, setTargetRole] = useState<string>("Backend Engineer");
+
+  useEffect(() => {
+    const user = getStoredUser();
+    if (user?.profile?.firstName) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFirstName(user.profile.firstName);
+    }
+    if (user?.profile?.targetRole) {
+      setTargetRole(user.profile.targetRole);
+    }
+  }, []);
+
   return (
-    <div className="space-y-12 pb-10">
-      
-      {/* ── HERO SECTION ── */}
-      <section className="relative overflow-hidden rounded-3xl bg-[var(--color-surface-1)] p-10 lg:p-16 border border-[var(--color-border-subtle)] diagonal-cut-bottom">
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 h-96 w-96 rounded-full bg-[var(--color-accent-400)]/20 blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 h-64 w-64 rounded-full bg-[var(--color-brand-500)]/20 blur-[100px] pointer-events-none" />
+    <div className="space-y-8 pb-10">
+      {/* ── HERO COMMAND BANNER ── */}
+      <section className="border-gradient relative overflow-hidden rounded-2xl bg-[var(--color-surface-1)] p-7 sm:p-10 shadow-[var(--shadow-md)]">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[var(--color-brand-500)] opacity-24 blur-[100px]" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-[var(--color-cyan-400)] opacity-16 blur-[100px]" />
+        <div className="pointer-events-none absolute right-1/4 bottom-0 h-48 w-48 rounded-full bg-[var(--color-magenta-400)] opacity-14 blur-[90px]" />
 
-        <div className="relative z-10 max-w-2xl space-y-6">
-          <div className="flex items-center gap-4 text-xs font-mono font-semibold tracking-widest text-[var(--color-text-tertiary)] uppercase">
-            <span className="flex h-2 w-2 rounded-full bg-[var(--color-brand-500)] animate-pulse" />
-            System Online • 00:00:24:12
-          </div>
-          
-          <h1 className="font-[family-name:var(--font-display)] text-7xl lg:text-8xl font-black uppercase leading-none tracking-tighter text-[var(--color-text-primary)]">
-            Every Frame <br/>
-            <span className="text-gradient">Earns Its Place.</span>
-          </h1>
-          
-          <p className="text-lg text-[var(--color-text-secondary)] font-medium max-w-lg">
-            Ready for your next practice session? Your cognitive metrics are tracking above average.
-          </p>
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+          <div className="max-w-2xl space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-cyan-400)]/30 bg-[var(--color-surface-2)]/85 px-3 py-1 text-xs font-medium text-[var(--color-text-primary)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent-400)] shadow-[0_0_8px_var(--color-accent-400)] animate-pulse" />
+              <span>Target Track · {targetRole}</span>
+            </div>
 
-          <div className="pt-4 flex gap-4">
-            <Link href={ROUTES.PRACTICE}>
-              <MagneticButton 
-                className="bg-[var(--color-brand-600)] text-white px-8 py-4 rounded-xl font-bold uppercase tracking-widest text-sm hover:bg-[var(--color-brand-500)] transition-colors shadow-[0_0_30px_oklch(0.75_0.22_140_/_0.4)]"
-                magneticStrength={0.3}
+            <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-4xl">
+              {firstName ? (
+                <>
+                  Welcome back, <span className="text-gradient">{firstName}.</span>
+                </>
+              ) : (
+                <>
+                  Ready for your <span className="text-gradient">next round.</span>
+                </>
+              )}
+            </h2>
+
+            <p className="text-sm sm:text-base leading-relaxed text-[var(--color-text-secondary)] max-w-xl">
+              Launch a live multi-agent interview session with real-time speech telemetry, or
+              calibrate your architecture skills on the multimodal system design canvas.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                href={ROUTES.PRACTICE}
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--color-brand-500)] to-[var(--color-cyan-500)] px-5 py-3 text-sm font-semibold text-white shadow-[0_6px_24px_oklch(0.62_0.25_268_/_0.38)] transition-all hover:brightness-110"
               >
-                Launch Interview
-              </MagneticButton>
-            </Link>
-            <MagneticButton 
-              className="bg-[var(--color-surface-2)] text-[var(--color-text-primary)] px-8 py-4 rounded-xl font-bold uppercase tracking-widest text-sm hover:bg-[var(--color-surface-3)] transition-colors border border-[var(--color-border-default)]"
-              magneticStrength={0.15}
-            >
-              View Passport
-            </MagneticButton>
+                <Mic className="h-4 w-4" />
+                Start interview session
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href={ROUTES.PASSPORT}
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-2)] px-5 py-3 text-sm font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-cyan-400)]/50 hover:bg-[var(--color-surface-3)]"
+              >
+                <Award className="h-4 w-4 text-[var(--color-cyan-400)]" />
+                View Skill Passport
+              </Link>
+            </div>
+          </div>
+
+          {/* Quick Readiness Widget */}
+          <div className="w-full lg:w-72 shrink-0 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/80 p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-[var(--color-text-tertiary)]">
+                Studio Pipeline
+              </span>
+              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--color-accent-400)]">
+                <Sparkles className="h-3 w-3" />
+                5/5 Online
+              </span>
+            </div>
+            <div className="space-y-2.5 text-xs">
+              {[
+                { label: "Audio Capture & VAD", state: "Ready" },
+                { label: "Multi-Agent Debate", state: "Standby" },
+                { label: "Design Canvas Link", state: "Synced" },
+              ].map((row) => (
+                <div key={row.label} className="flex items-center justify-between">
+                  <span className="text-[var(--color-text-secondary)]">{row.label}</span>
+                  <span className="font-mono text-[11px] text-[var(--color-accent-400)]">
+                    {row.state}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── METRICS GRID ── */}
-      <section>
-        <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase tracking-tight mb-6 flex items-center gap-4">
-          Core Metrics
-          <span className="h-px flex-1 bg-[var(--color-border-subtle)]" />
-        </h2>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* ── CORE METRICS ── */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight">
+            Performance Snapshot
+          </h3>
+          <Link
+            href={ROUTES.INTERVIEWS}
+            className="text-xs font-medium text-[var(--color-brand-400)] hover:text-[var(--color-brand-300)] transition-colors"
+          >
+            View session history →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { label: "Total Sessions", value: "14", trend: "+2 this week", color: "var(--color-brand-400)" },
-            { label: "Avg. Score", value: "86/100", trend: "Top 12%", color: "var(--color-accent-600)" },
-            { label: "Practice Streak", value: "5 Days", trend: "🔥 Fired up", color: "var(--color-danger-500)" },
-            { label: "Passport Level", value: "Lvl 4", trend: "Intermediate", color: "var(--color-accent-400)" },
-          ].map((metric, i) => (
-            <TiltCard3D key={i} className="p-6 overflow-hidden relative group" glareColor={metric.color}>
-              <div className="absolute -right-4 -top-4 text-9xl opacity-5 font-[family-name:var(--font-display)] font-black group-hover:scale-110 transition-transform duration-700">
-                {i + 1}
-              </div>
-              <p className="text-xs font-mono font-semibold text-[var(--color-text-tertiary)] uppercase tracking-wider">
-                {metric.label}
-              </p>
-              <div className="mt-4 flex items-end gap-3">
-                <span className="font-[family-name:var(--font-display)] text-5xl font-bold text-[var(--color-text-primary)]">
+            {
+              label: "Completed Sessions",
+              value: "14",
+              trend: "+2 this week",
+              icon: Layers,
+              tone: "text-[var(--color-cyan-400)]",
+              glow: "oklch(0.82 0.17 202 / 0.24)",
+            },
+            {
+              label: "Average Score",
+              value: "86 / 100",
+              trend: "Top 12% cohort",
+              icon: TrendingUp,
+              tone: "text-[var(--color-accent-400)]",
+              glow: "oklch(0.81 0.19 172 / 0.24)",
+            },
+            {
+              label: "Practice Streak",
+              value: "5 Days",
+              trend: "Consistent pace",
+              icon: Flame,
+              tone: "text-[var(--color-warning-400)]",
+              glow: "oklch(0.84 0.18 78 / 0.24)",
+            },
+            {
+              label: "Passport Tier",
+              value: "Level 4",
+              trend: "Intermediate+",
+              icon: Activity,
+              tone: "text-[var(--color-magenta-400)]",
+              glow: "oklch(0.74 0.23 324 / 0.24)",
+            },
+          ].map((metric) => {
+            const Icon = metric.icon;
+            return (
+              <GlowCard key={metric.label} glowColor={metric.glow} className="p-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-[var(--color-text-tertiary)]">
+                    {metric.label}
+                  </span>
+                  <Icon className={`h-4 w-4 ${metric.tone}`} />
+                </div>
+                <p className="mt-3 font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-[var(--color-text-primary)] tabular-nums">
                   {metric.value}
-                </span>
-              </div>
-              <p className="mt-4 text-sm font-medium" style={{ color: metric.color }}>
-                {metric.trend}
-              </p>
-            </TiltCard3D>
-          ))}
+                </p>
+                <p className={`mt-2 text-xs font-medium ${metric.tone}`}>
+                  {metric.trend}
+                </p>
+              </GlowCard>
+            );
+          })}
         </div>
       </section>
 
       {/* ── INTERVIEW TRACKS ── */}
-      <section>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold uppercase tracking-tight">
-            Select Track
-          </h2>
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight">
+              Choose an Interview Track
+            </h3>
+            <p className="text-xs text-[var(--color-text-secondary)]">
+              Launch directly into a calibrated round tailored to your target role.
+            </p>
+          </div>
         </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <TiltCard3D className="p-8 border-[var(--color-accent-400)]/30 group" glareColor="var(--color-accent-400)">
-            <h3 className="font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-accent-400)] transition-colors">
-              System Design
-            </h3>
-            <p className="mt-2 text-[var(--color-text-secondary)] max-w-sm">
-              Architecture, scalability, and deep technical design rounds focused on distributed systems.
-            </p>
-            <div className="mt-8">
-              <span className="font-mono text-xs font-semibold px-3 py-1 rounded bg-[var(--color-surface-2)] text-[var(--color-text-tertiary)] uppercase">
-                Est: 45 Mins
-              </span>
-            </div>
-          </TiltCard3D>
-          
-          <TiltCard3D className="p-8 border-[var(--color-brand-500)]/30 group" glareColor="var(--color-brand-500)">
-            <h3 className="font-[family-name:var(--font-display)] text-4xl font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-brand-400)] transition-colors">
-              Behavioral
-            </h3>
-            <p className="mt-2 text-[var(--color-text-secondary)] max-w-sm">
-              STAR method, soft skills, and conflict resolution scenarios with our AI hiring manager.
-            </p>
-            <div className="mt-8">
-              <span className="font-mono text-xs font-semibold px-3 py-1 rounded bg-[var(--color-surface-2)] text-[var(--color-text-tertiary)] uppercase">
-                Est: 30 Mins
-              </span>
-            </div>
-          </TiltCard3D>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {tracks.map((track) => {
+            const Icon = track.icon;
+            return (
+              <Link
+                key={track.id}
+                href={`${ROUTES.PRACTICE}?track=${track.id}`}
+                className="group block"
+              >
+                <TiltCard3D
+                  tiltStrength={6}
+                  glareColor="oklch(0.82 0.17 202 / 0.2)"
+                  className="p-6 h-full"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-3.5">
+                      <div
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${track.accent}`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h4 className="font-[family-name:var(--font-display)] text-base font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-brand-300)] transition-colors">
+                          {track.title}
+                        </h4>
+                        <span className="text-xs text-[var(--color-text-tertiary)]">
+                          Est. {track.duration}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-2)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--color-text-secondary)]">
+                      {track.badge}
+                    </span>
+                  </div>
+
+                  <p className="mt-4 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+                    {track.desc}
+                  </p>
+
+                  <div className="mt-5 flex items-center gap-1.5 text-xs font-medium text-[var(--color-brand-400)]">
+                    Configure round
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </TiltCard3D>
+              </Link>
+            );
+          })}
         </div>
       </section>
-      
     </div>
   );
 }

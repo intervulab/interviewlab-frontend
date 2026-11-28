@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useRef, useState, type ReactNode } from "react";
+import { motion, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface GlowCardProps {
@@ -14,21 +14,25 @@ interface GlowCardProps {
 }
 
 /**
- * Mouse-tracking glow card — follows cursor with a radial gradient
- * spotlight that illuminates the card border and surface.
+ * Mouse-tracking spotlight card — gently illuminates border & surface
+ * with restrained studio precision.
  */
 export function GlowCard({
   children,
   className,
-  glowColor = "var(--color-brand-500)",
-  intensity = 0.15,
+  glowColor = "oklch(0.65 0.25 268 / 0.24)",
+  intensity = 0.9,
 }: GlowCardProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState(false);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  const springX = useSpring(mouseX, { stiffness: 300, damping: 30 });
-  const springY = useSpring(mouseY, { stiffness: 300, damping: 30 });
+  const springX = useSpring(mouseX, { stiffness: 260, damping: 28 });
+  const springY = useSpring(mouseY, { stiffness: 260, damping: 28 });
+
+  const spotlightBg = useMotionTemplate`radial-gradient(460px circle at ${springX}px ${springY}px, ${glowColor}, transparent 65%)`;
+  const borderBg = useMotionTemplate`radial-gradient(260px circle at ${springX}px ${springY}px, oklch(0.82 0.17 202 / 0.72), oklch(0.72 0.22 268 / 0.5) 45%, transparent 72%)`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!ref.current) return;
@@ -37,36 +41,41 @@ export function GlowCard({
     mouseY.set(e.clientY - rect.top);
   };
 
+  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    setHovered(true);
+    handleMouseMove(e);
+  };
+
   const handleMouseLeave = () => {
-    mouseX.set(ref.current ? ref.current.offsetWidth / 2 : 0);
-    mouseY.set(ref.current ? ref.current.offsetHeight / 2 : 0);
+    setHovered(false);
   };
 
   return (
     <div
       ref={ref}
       onMouseMove={handleMouseMove}
+      onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] transition-colors duration-300 hover:border-[var(--color-border-strong)]",
+        "group relative overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] shadow-[inset_0_1px_0_0_oklch(1_0_0_/_0.04),var(--shadow-sm)] transition-colors duration-300 hover:border-[var(--color-border-default)]",
         className
       )}
     >
-      {/* Glow spotlight layer */}
+      {/* Surface spotlight layer */}
       <motion.div
-        className="pointer-events-none absolute -inset-px z-0 rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        className="pointer-events-none absolute -inset-px z-0 rounded-2xl transition-opacity duration-300"
         style={{
-          background: `radial-gradient(600px circle at ${springX.get()}px ${springY.get()}px, ${glowColor}, transparent 40%)`,
-          opacity: intensity,
+          background: spotlightBg,
+          opacity: hovered ? intensity : 0,
         }}
       />
 
-      {/* Border glow layer */}
+      {/* Crisp 1px border spotlight */}
       <motion.div
-        className="pointer-events-none absolute -inset-px z-0 rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-0 z-0 rounded-2xl transition-opacity duration-300"
         style={{
-          background: `radial-gradient(300px circle at ${springX.get()}px ${springY.get()}px, ${glowColor}, transparent 40%)`,
-          opacity: intensity * 0.5,
+          background: borderBg,
+          opacity: hovered ? 1 : 0,
           mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
           maskComposite: "exclude",
           WebkitMaskComposite: "xor",
@@ -75,7 +84,7 @@ export function GlowCard({
       />
 
       {/* Content */}
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10 h-full">{children}</div>
     </div>
   );
 }

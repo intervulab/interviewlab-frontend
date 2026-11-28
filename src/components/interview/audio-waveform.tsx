@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 
 interface AudioWaveformProps {
   isListening: boolean;
-  // A stream of float32 values from 0.0 to 1.0 representing frequency/volume amplitudes
   audioData?: Float32Array;
   barCount?: number;
 }
@@ -16,38 +15,36 @@ export function AudioWaveform({
   barCount = 30,
 }: AudioWaveformProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  
-  // Create an array of bar heights (normalized 0 to 1)
+
   const barHeights = Array.from({ length: barCount }, (_, i) => {
-    if (!isListening) return 0.05; // Idle flat line
+    if (!isListening) return 0.1;
     if (audioData && audioData.length > i) {
-      return Math.max(0.05, Math.min(1, audioData[i]));
+      return Math.max(0.1, Math.min(1, audioData[i]));
     }
-    // Fallback deterministic pseudo-random animation if no live data is provided
-    const pseudoRandom = Math.abs(Math.sin(i * 12.9898)) * 0.4; // practically static for render purity
-    return 0.1 + pseudoRandom;
+    const pseudoRandom = Math.abs(Math.sin(i * 12.9898)) * 0.45;
+    return 0.15 + pseudoRandom;
   });
 
   return (
-    <div 
+    <div
       ref={containerRef}
-      className="flex h-16 w-full max-w-xs items-center justify-center gap-[3px]"
+      className="flex h-12 w-full max-w-sm items-center justify-center gap-1"
+      aria-label={isListening ? "Active audio waveform" : "Idle audio waveform"}
     >
       {barHeights.map((height, i) => (
         <motion.div
           key={i}
-          className="w-1.5 rounded-full bg-[var(--color-brand-400)]"
-          initial={{ height: "10%" }}
+          className="w-1 rounded-full bg-gradient-to-t from-[var(--color-brand-500)] to-[var(--color-accent-400)]"
+          initial={{ height: "12%" }}
           animate={{ height: `${height * 100}%` }}
           transition={{
             type: "spring",
-            stiffness: 300,
-            damping: 20,
-            mass: 0.5,
+            stiffness: 320,
+            damping: 22,
+            mass: 0.45,
           }}
           style={{
-            boxShadow: `0 0 8px var(--color-brand-500)`,
-            opacity: height > 0.1 ? 1 : 0.4,
+            opacity: isListening ? (height > 0.2 ? 0.95 : 0.55) : 0.25,
           }}
         />
       ))}

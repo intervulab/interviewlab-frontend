@@ -108,7 +108,7 @@ export const RESUME_CONFIG = {
 } as const;
 
 // ── UI Constants ──────────────────────────────────────────
-export const SIDEBAR_WIDTH = 280;
+export const SIDEBAR_WIDTH = 260;
 export const SIDEBAR_COLLAPSED_WIDTH = 72;
 export const HEADER_HEIGHT = 64;
 export const TOAST_DURATION_MS = 5000;

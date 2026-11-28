@@ -18,13 +18,22 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
+function applyThemeClasses(root: HTMLElement, resolved: "dark" | "light", attr: Theme) {
+  root.setAttribute("data-theme", attr);
+  if (resolved === "dark") {
+    root.classList.add("dark");
+  } else {
+    root.classList.remove("dark");
+  }
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("dark");
   const [resolvedTheme, setResolvedTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
     const stored = localStorage.getItem("theme") as Theme | null;
-    if (stored) {
+    if (stored === "dark" || stored === "light" || stored === "system") {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setThemeState(stored);
     }
@@ -38,16 +47,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const resolved = media.matches ? "dark" : "light";
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setResolvedTheme(resolved);
-      root.setAttribute("data-theme", "system");
+      applyThemeClasses(root, resolved, "system");
 
       const handler = (e: MediaQueryListEvent) => {
-        setResolvedTheme(e.matches ? "dark" : "light");
+        const nextResolved = e.matches ? "dark" : "light";
+        setResolvedTheme(nextResolved);
+        applyThemeClasses(root, nextResolved, "system");
       };
       media.addEventListener("change", handler);
       return () => media.removeEventListener("change", handler);
     } else {
       setResolvedTheme(theme);
-      root.setAttribute("data-theme", theme);
+      applyThemeClasses(root, theme, theme);
     }
   }, [theme]);
 
