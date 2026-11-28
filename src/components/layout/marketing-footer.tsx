@@ -59,12 +59,18 @@ export function MarketingFooter() {
                 </Link>
               </li>
               <li>
-                <Link href={ROUTES.DASHBOARD} className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors">
+                <Link
+                  href={`${ROUTES.LOGIN}?next=${encodeURIComponent(ROUTES.DASHBOARD)}`}
+                  className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
+                >
                   Candidate Dashboard
                 </Link>
               </li>
               <li>
-                <Link href={ROUTES.PRACTICE} className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors">
+                <Link
+                  href={`${ROUTES.LOGIN}?next=${encodeURIComponent(ROUTES.PRACTICE)}`}
+                  className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
+                >
                   Start Practice
                 </Link>
               </li>
@@ -73,8 +79,14 @@ export function MarketingFooter() {
         </div>
 
         <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[var(--color-border-subtle)] pt-6 text-xs text-[var(--color-text-tertiary)]">
-          <span>© 2026 InterviewLab. Engineered for serious candidates.</span>
-          <span className="font-mono">Studio Release · v0.1.0</span>
+          <span>© 2026 InterviewLab Inc. Multi-Agent Cognitive Interview Infrastructure.</span>
+          <div className="flex items-center gap-4">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--color-accent-400)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent-400)] animate-pulse" />
+              5/5 Subsystems Operational
+            </span>
+            <span className="font-mono">v1.0 Studio</span>
+          </div>
         </div>
       </div>
     </footer>

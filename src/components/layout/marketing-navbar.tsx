@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { Menu, X, ArrowRight, Radio } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
@@ -43,6 +43,13 @@ export function MarketingNavbar() {
               </Link>
             );
           })}
+          <Link
+            href="/#live-preview"
+            className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-accent-400)]/30 bg-[var(--color-accent-500)]/10 px-3 py-1.5 text-xs font-medium text-[var(--color-accent-400)] transition-colors hover:bg-[var(--color-accent-500)]/20"
+          >
+            <Radio className="h-3 w-3 animate-pulse" />
+            Live Demo
+          </Link>
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
@@ -55,7 +62,7 @@ export function MarketingNavbar() {
           </Link>
           <Link
             href={ROUTES.REGISTER}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-brand-500)] px-4 py-2 text-sm font-medium text-white shadow-[0_2px_14px_oklch(0.62_0.21_265_/_0.35),inset_0_1px_0_0_oklch(1_0_0_/_0.2)] transition-all hover:bg-[var(--color-brand-600)]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--color-brand-500)] to-[var(--color-cyan-500)] px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_18px_oklch(0.62_0.25_268_/_0.35),inset_0_1px_0_0_oklch(1_0_0_/_0.2)] transition-all hover:brightness-110"
           >
             Get started
             <ArrowRight className="h-3.5 w-3.5" />
@@ -88,6 +95,14 @@ export function MarketingNavbar() {
                 {item.label}
               </Link>
             ))}
+            <Link
+              href="/#live-preview"
+              onClick={() => setMobileOpen(false)}
+              className="mt-1 inline-flex items-center gap-2 rounded-lg border border-[var(--color-accent-400)]/30 bg-[var(--color-accent-500)]/10 px-3 py-2.5 text-sm font-medium text-[var(--color-accent-400)]"
+            >
+              <Radio className="h-3.5 w-3.5 animate-pulse" />
+              Live Demo
+            </Link>
           </div>
           <div className="mt-4 flex flex-col gap-2 border-t border-[var(--color-border-subtle)] pt-4">
             <Link

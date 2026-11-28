@@ -29,6 +29,9 @@ import { Hero3DShapes } from "@/components/animations/hero-3d-shapes";
 import { FloatingElement } from "@/components/animations/floating-element";
 import { ScrollParallax } from "@/components/animations/scroll-parallax";
 import { TiltCard3D } from "@/components/shared/tilt-card-3d";
+import { SkillRadarChart } from "@/components/shared/telemetry-charts";
+import { PASSPORT_DIMENSIONS } from "@/lib/constants";
+import { PASSPORT_PRESETS } from "@/features/interview/data/demo-telemetry";
 import { cn } from "@/lib/utils";
 
 type PreviewMode = "telemetry" | "debate" | "canvas";
@@ -269,23 +272,34 @@ export default function LandingPage() {
                     </span>
                   </div>
 
-                  {/* Mode Switcher Tabs */}
-                  <div className="flex items-center gap-1 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] p-1">
-                    {(Object.keys(previewModes) as PreviewMode[]).map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setActivePreview(mode)}
-                        className={cn(
-                          "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                          activePreview === mode
-                            ? "bg-[var(--color-brand-500)] text-white"
-                            : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
-                        )}
-                      >
-                        {previewModes[mode].label}
-                      </button>
-                    ))}
+                  {/* Mode Switcher Tabs + Quick Launch */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-1 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] p-1">
+                      {(Object.keys(previewModes) as PreviewMode[]).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setActivePreview(mode)}
+                          className={cn(
+                            "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                            activePreview === mode
+                              ? "bg-[var(--color-brand-500)] text-white"
+                              : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                          )}
+                        >
+                          {previewModes[mode].label}
+                        </button>
+                      ))}
+                    </div>
+                    <Link
+                      href={`${ROUTES.LOGIN}?next=${encodeURIComponent(
+                        ROUTES.INTERVIEW_SESSION("sys-design-04")
+                      )}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-cyan-400)]/35 bg-[var(--color-cyan-500)]/10 px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--color-cyan-400)] transition-colors hover:bg-[var(--color-cyan-500)]/20"
+                    >
+                      Open Studio
+                      <ArrowRight className="h-3 w-3" />
+                    </Link>
                   </div>
                 </div>
 
@@ -344,33 +358,85 @@ export default function LandingPage() {
                       </motion.div>
                     </AnimatePresence>
 
-                    {/* Simulated Audio Waveform */}
-                    <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)]/70 p-4">
-                      <div className="flex items-center justify-between mb-2.5">
-                        <span className="font-mono text-[11px] text-[var(--color-text-tertiary)]">
-                          16kHz Voice Activity Stream
-                        </span>
-                        <span className="font-mono text-[11px] text-[var(--color-accent-400)]">
-                          -14.2 dBFS
-                        </span>
+                    {/* Mode-Specific Live Module */}
+                    {activePreview === "telemetry" && (
+                      <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)]/70 p-4">
+                        <div className="flex items-center justify-between mb-2.5">
+                          <span className="font-mono text-[11px] text-[var(--color-text-tertiary)]">
+                            16kHz Voice Activity Stream · &lt;180ms RTT
+                          </span>
+                          <span className="font-mono text-[11px] text-[var(--color-accent-400)]">
+                            -14.2 dBFS · VAD LOCK
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1 h-9">
+                          {Array.from({ length: 42 }, (_, i) => {
+                            const h = 22 + Math.round(Math.abs(Math.sin(i * 0.45 + 0.8)) * 75);
+                            const op = Number((0.45 + Math.abs(Math.sin(i * 0.3)) * 0.55).toFixed(2));
+                            return (
+                              <div
+                                key={i}
+                                className="flex-1 rounded-full bg-gradient-to-t from-[var(--color-brand-500)] to-[var(--color-accent-400)]"
+                                style={{
+                                  height: `${h}%`,
+                                  opacity: op,
+                                }}
+                              />
+                            );
+                          })}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1 h-9">
-                        {Array.from({ length: 42 }, (_, i) => {
-                          const h = 22 + Math.round(Math.abs(Math.sin(i * 0.45 + 0.8)) * 75);
-                          const op = Number((0.45 + Math.abs(Math.sin(i * 0.3)) * 0.55).toFixed(2));
-                          return (
-                            <div
-                              key={i}
-                              className="flex-1 rounded-full bg-gradient-to-t from-[var(--color-brand-500)] to-[var(--color-accent-400)]"
-                              style={{
-                                height: `${h}%`,
-                                opacity: op,
-                              }}
-                            />
-                          );
-                        })}
+                    )}
+
+                    {activePreview === "debate" && (
+                      <div className="rounded-xl border border-[var(--color-magenta-400)]/25 bg-[var(--color-surface-1)]/75 p-4 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[11px] text-[var(--color-magenta-400)]">
+                            LangGraph Internal Consensus Loop
+                          </span>
+                          <span className="font-mono text-[10px] text-[var(--color-text-tertiary)]">
+                            Turn 04 · 312ms
+                          </span>
+                        </div>
+                        <div className="grid sm:grid-cols-3 gap-2 text-[11px]">
+                          <div className="rounded-lg border border-[var(--color-cyan-400)]/25 bg-[var(--color-surface-0)] p-2.5">
+                            <p className="font-mono text-[10px] text-[var(--color-cyan-400)]">1. Interviewer</p>
+                            <p className="mt-1 text-[var(--color-text-secondary)]">Proposed Redis token bucket.</p>
+                          </div>
+                          <div className="rounded-lg border border-[var(--color-magenta-400)]/25 bg-[var(--color-surface-0)] p-2.5">
+                            <p className="font-mono text-[10px] text-[var(--color-magenta-400)]">2. Devil&apos;s Advocate</p>
+                            <p className="mt-1 text-[var(--color-text-secondary)]">Injected burst clock-skew probe.</p>
+                          </div>
+                          <div className="rounded-lg border border-[var(--color-accent-400)]/25 bg-[var(--color-surface-0)] p-2.5">
+                            <p className="font-mono text-[10px] text-[var(--color-accent-400)]">3. Rubric Grader</p>
+                            <p className="mt-1 text-[var(--color-text-secondary)]">Fault tolerance +9 pts verified.</p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
+                    )}
+
+                    {activePreview === "canvas" && (
+                      <div className="rounded-xl border border-[var(--color-cyan-400)]/25 bg-[var(--color-surface-1)]/75 p-4 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[11px] text-[var(--color-cyan-400)]">
+                            Extracted Topology Graph · 4 Nodes / 3 Edges
+                          </span>
+                          <span className="rounded bg-[var(--color-accent-500)]/15 px-2 py-0.5 font-mono text-[10px] text-[var(--color-accent-400)]">
+                            NO SPOF
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                          {["Edge POP", "API Gateway", "Redis Cluster", "Kafka WAL"].map((node, i) => (
+                            <div key={node} className="flex items-center gap-2">
+                              <span className="rounded-lg border border-[var(--color-border-default)] bg-[var(--color-surface-0)] px-2.5 py-1.5 text-[var(--color-text-primary)]">
+                                {node}
+                              </span>
+                              {i < 3 && <span className="text-[var(--color-cyan-400)]">→</span>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Right Telemetry Rail */}
@@ -419,6 +485,31 @@ export default function LandingPage() {
               </TiltCard3D>
             </motion.div>
           </ScrollParallax>
+
+          {/* Enterprise & Engineering Trust Strip */}
+          <div className="mx-auto mt-14 max-w-5xl rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)]/60 px-6 py-5 backdrop-blur-md">
+            <div className="flex flex-col lg:flex-row items-center justify-between gap-4 text-center lg:text-left">
+              <span className="font-mono text-[11px] uppercase tracking-widest text-[var(--color-text-tertiary)]">
+                Calibrated for high-bar engineering loops
+              </span>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {[
+                  "L4–L7 Systems Design",
+                  "Distributed Backend",
+                  "ML Infrastructure",
+                  "Staff Behavioral",
+                  "University Placement Cohorts",
+                ].map((track) => (
+                  <span
+                    key={track}
+                    className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/80 px-3 py-1 font-mono text-[11px] text-[var(--color-text-secondary)]"
+                  >
+                    {track}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -659,6 +750,115 @@ export default function LandingPage() {
                 </p>
               </GlowCard>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════
+          MOAT COMPARISON & SKILL PASSPORT SHOWCASE
+          ════════════════════════════════════════════ */}
+      <section className="py-24 border-t border-[var(--color-border-subtle)]">
+        <div className="mx-auto max-w-7xl px-6 space-y-20">
+          {/* Why InterviewLab Wins */}
+          <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
+            <div className="space-y-5">
+              <span className="font-mono text-xs font-medium uppercase tracking-widest text-[var(--color-cyan-400)]">
+                Category Differentiation
+              </span>
+              <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-4xl">
+                Why legacy prep tools fail in live engineering loops.
+              </h2>
+              <p className="text-base leading-relaxed text-[var(--color-text-secondary)]">
+                Prompt-response chatbots validate scripted answers. Real hiring panels probe your architecture under latency stress and detect hesitation in real time.
+              </p>
+              <div className="grid gap-3 pt-2 sm:grid-cols-2">
+                <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)]/60 p-5 space-y-2.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-text-tertiary)]">
+                    Legacy Chatbots
+                  </p>
+                  <ul className="space-y-2 text-xs text-[var(--color-text-tertiary)]">
+                    <li>• Single-turn scripted questions</li>
+                    <li>• Text-only without vocal telemetry</li>
+                    <li>• No live architecture diagramming</li>
+                    <li>• Uncalibrated generic scores</li>
+                  </ul>
+                </div>
+                <div className="border-gradient rounded-2xl bg-[var(--color-surface-1)] p-5 space-y-2.5">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-accent-400)]">
+                    InterviewLab OS
+                  </p>
+                  <ul className="space-y-2 text-xs text-[var(--color-text-primary)]">
+                    <li>• 3-agent LangGraph adversarial debate</li>
+                    <li>• 16kHz WPM, filler &amp; MFCC spike ML</li>
+                    <li>• Multimodal Canvas SPOF analysis</li>
+                    <li>• Verified 8D Skill Passport</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            {/* Live Skill Passport Preview Card */}
+            <TiltCard3D
+              tiltStrength={4}
+              glareColor="oklch(0.82 0.17 202 / 0.2)"
+              className="border-gradient bg-[var(--color-surface-1)] p-7"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border-subtle)] pb-4">
+                <div>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-cyan-400)]">
+                    Verified Credential · B2C + Campus
+                  </span>
+                  <h3 className="mt-1 font-[family-name:var(--font-display)] text-xl font-bold">
+                    8-Dimension Skill Passport
+                  </h3>
+                </div>
+                <span className="rounded-full border border-[var(--color-accent-400)]/30 bg-[var(--color-accent-500)]/12 px-3 py-1 font-mono text-xs font-semibold text-[var(--color-accent-400)]">
+                  Top 11% · L5 Ready
+                </span>
+              </div>
+
+              <div className="mt-4 grid items-center gap-6 sm:grid-cols-2">
+                <SkillRadarChart
+                  labels={PASSPORT_DIMENSIONS}
+                  values={PASSPORT_PRESETS[0].scores}
+                  benchmark={PASSPORT_PRESETS[0].benchmark}
+                />
+                <div className="space-y-3">
+                  <p className="text-xs leading-relaxed text-[var(--color-text-secondary)]">
+                    Every session updates your cryptographic capability polygon—combining acoustic presence, code clarity, and architectural resilience against peer benchmarks.
+                  </p>
+                  <div className="space-y-2">
+                    {[
+                      { label: "System Design", score: 89 },
+                      { label: "Communication Clarity", score: 91 },
+                      { label: "Confidence & Pacing", score: 90 },
+                    ].map((dim) => (
+                      <div key={dim.label} className="space-y-1">
+                        <div className="flex justify-between text-[11px]">
+                          <span className="text-[var(--color-text-secondary)]">{dim.label}</span>
+                          <span className="font-mono font-semibold text-[var(--color-cyan-400)]">
+                            {dim.score}/100
+                          </span>
+                        </div>
+                        <div className="h-1.5 overflow-hidden rounded-full bg-[var(--color-surface-3)]">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-[var(--color-brand-500)] to-[var(--color-cyan-400)]"
+                            style={{ width: `${dim.score}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <Link
+                    href={`${ROUTES.LOGIN}?next=${encodeURIComponent(ROUTES.PASSPORT)}`}
+                    className="inline-flex items-center gap-1.5 pt-1 text-xs font-medium text-[var(--color-cyan-400)] hover:underline"
+                  >
+                    Explore Skill Passport
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </TiltCard3D>
           </div>
         </div>
       </section>

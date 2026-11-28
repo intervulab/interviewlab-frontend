@@ -5,6 +5,11 @@ import { Check, Mic, MicOff, Monitor, Moon, Sun, User } from "lucide-react";
 import { useTheme } from "@/providers/theme-provider";
 import { AudioWaveform } from "@/components/interview/audio-waveform";
 import { cn } from "@/lib/utils";
+import {
+  getSessionUser,
+  SESSION_UPDATED_EVENT,
+  updateSessionProfile,
+} from "@/lib/session";
 
 const themeOptions = [
   { id: "dark" as const, label: "Dark", icon: Moon },
@@ -15,9 +20,27 @@ const themeOptions = [
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const [name, setName] = useState("Alex Rivera");
-  const [email] = useState("candidate@interviewlab.ai");
+  const [email, setEmail] = useState("candidate@interviewlab.ai");
   const [targetRole, setTargetRole] = useState("Backend Engineer");
   const [profileSaved, setProfileSaved] = useState(false);
+
+  useEffect(() => {
+    const sync = () => {
+      const user = getSessionUser();
+      if (user) {
+        setName(user.name);
+        setEmail(user.email);
+        setTargetRole(user.targetRole);
+      }
+    };
+    queueMicrotask(sync);
+    window.addEventListener(SESSION_UPDATED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(SESSION_UPDATED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   const [testingMic, setTestingMic] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
@@ -80,6 +103,10 @@ export default function SettingsPage() {
 
   function handleProfileSave(e: React.FormEvent) {
     e.preventDefault();
+    updateSessionProfile({
+      name: name.trim(),
+      targetRole: targetRole.trim(),
+    });
     setProfileSaved(true);
     setTimeout(() => setProfileSaved(false), 2500);
   }
