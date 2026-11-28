@@ -245,6 +245,29 @@ function PracticeConfigurator() {
                 <span className="text-[var(--color-text-tertiary)]">Telemetry</span>
                 <span className="font-mono text-[var(--color-accent-400)]">16kHz PCM + VAD</span>
               </div>
+              <div className="flex justify-between">
+                <span className="text-[var(--color-text-tertiary)]">Canvas Sync</span>
+                <span className="font-mono text-[var(--color-cyan-400)]">
+                  {selectedTrack === "system_design" ? "Whiteboard Enabled" : "Optional"}
+                </span>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/55 p-3.5 space-y-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-magenta-400)]">
+                Assigned LangGraph Panel
+              </span>
+              <div className="flex flex-wrap gap-1.5 text-[11px]">
+                <span className="rounded-md border border-[var(--color-cyan-400)]/25 bg-[var(--color-cyan-500)]/10 px-2 py-0.5 text-[var(--color-cyan-400)]">
+                  Lead Interviewer
+                </span>
+                <span className="rounded-md border border-[var(--color-magenta-400)]/25 bg-[var(--color-magenta-500)]/10 px-2 py-0.5 text-[var(--color-magenta-400)]">
+                  Devil&apos;s Advocate
+                </span>
+                <span className="rounded-md border border-[var(--color-accent-400)]/25 bg-[var(--color-accent-500)]/10 px-2 py-0.5 text-[var(--color-accent-400)]">
+                  Rubric Grader
+                </span>
+              </div>
             </div>
 
             <Link

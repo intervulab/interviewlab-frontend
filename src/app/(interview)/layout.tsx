@@ -1,6 +1,8 @@
+import { AuthGuard } from "@/components/auth/auth-guard";
+
 /**
  * Interview session layout — minimal chrome, full-screen experience.
- * No sidebar, no header. Just the interview room.
+ * Protected by AuthGuard so unauthenticated visitors cannot enter live rooms directly.
  */
 export default function InterviewLayout({
   children,
@@ -8,8 +10,10 @@ export default function InterviewLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-[var(--color-surface-0)]">
-      {children}
-    </div>
+    <AuthGuard>
+      <div className="flex h-dvh flex-col overflow-hidden bg-[var(--color-surface-0)]">
+        {children}
+      </div>
+    </AuthGuard>
   );
 }

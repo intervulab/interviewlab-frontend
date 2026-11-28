@@ -1,21 +1,28 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { Suspense, useState, FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
+import { createUserSession, sanitizeNextPath } from "@/lib/session";
 
-export default function RegisterPage() {
+function RegisterFormContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = sanitizeNextPath(searchParams.get("next"), ROUTES.PRACTICE);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [targetRole, setTargetRole] = useState("Backend Engineer");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    router.push(ROUTES.PRACTICE);
+    if (!email.trim()) return;
+    createUserSession({ name, email, targetRole });
+    router.push(nextPath);
   }
 
   return (
@@ -70,6 +77,23 @@ export default function RegisterPage() {
 
         <div>
           <label
+            htmlFor="register-role"
+            className="mb-1.5 block text-xs font-medium text-[var(--color-text-secondary)]"
+          >
+            Target engineering role
+          </label>
+          <input
+            id="register-role"
+            type="text"
+            value={targetRole}
+            onChange={(e) => setTargetRole(e.target.value)}
+            placeholder="Backend Engineer"
+            className="h-11 w-full rounded-xl border border-[var(--color-border-default)] bg-[var(--color-surface-1)] px-4 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)] transition-colors focus:border-[var(--color-brand-500)] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label
             htmlFor="register-password"
             className="mb-1.5 block text-xs font-medium text-[var(--color-text-secondary)]"
           >
@@ -110,12 +134,30 @@ export default function RegisterPage() {
       <p className="mt-8 text-center text-sm text-[var(--color-text-secondary)]">
         Already have an account?{" "}
         <Link
-          href={ROUTES.LOGIN}
+          href={
+            nextPath !== ROUTES.PRACTICE
+              ? `${ROUTES.LOGIN}?next=${encodeURIComponent(nextPath)}`
+              : ROUTES.LOGIN
+          }
           className="font-medium text-[var(--color-brand-400)] hover:text-[var(--color-brand-300)] transition-colors"
         >
           Sign in
         </Link>
       </p>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full max-w-sm py-12 text-center text-sm text-[var(--color-text-secondary)]">
+          Loading registration…
+        </div>
+      }
+    >
+      <RegisterFormContent />
+    </Suspense>
   );
 }

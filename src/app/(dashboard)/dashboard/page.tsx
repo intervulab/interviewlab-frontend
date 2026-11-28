@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
   ArrowRight,
   Award,
+  Brain,
   Code2,
   Flame,
   Layers,
@@ -18,6 +20,17 @@ import {
 import { ROUTES } from "@/lib/constants";
 import { GlowCard } from "@/components/animations/glow-card";
 import { TiltCard3D } from "@/components/shared/tilt-card-3d";
+import { TrajectoryChart } from "@/components/shared/telemetry-charts";
+import {
+  READINESS_TRAJECTORY,
+  SAMPLE_SESSIONS,
+} from "@/features/interview/data/demo-telemetry";
+import { cn } from "@/lib/utils";
+import {
+  getSessionUser,
+  SESSION_UPDATED_EVENT,
+  type SessionUser,
+} from "@/lib/session";
 
 const tracks = [
   {
@@ -63,6 +76,28 @@ const tracks = [
 ];
 
 export default function DashboardPage() {
+  const [chartMetric, setChartMetric] = useState<"readiness" | "pacing">("readiness");
+  const [user, setUser] = useState<SessionUser | null>(null);
+
+  useEffect(() => {
+    const sync = () => setUser(getSessionUser());
+    queueMicrotask(sync);
+    window.addEventListener(SESSION_UPDATED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(SESSION_UPDATED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const firstName = user?.name?.trim().split(/\s+/)[0] || null;
+
+  const trajectoryPoints = READINESS_TRAJECTORY.map((pt) =>
+    chartMetric === "readiness"
+      ? { label: pt.label, primary: pt.score, secondary: pt.clarity }
+      : { label: pt.label, primary: pt.wpm }
+  );
+
   return (
     <div className="space-y-8 pb-10">
       {/* ── HERO COMMAND BANNER ── */}
@@ -75,11 +110,24 @@ export default function DashboardPage() {
           <div className="max-w-2xl space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-cyan-400)]/30 bg-[var(--color-surface-2)]/85 px-3 py-1 text-xs font-medium text-[var(--color-text-primary)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent-400)] shadow-[0_0_8px_var(--color-accent-400)] animate-pulse" />
-              <span>Cognitive Studio · Online</span>
+              <span>
+                {user?.targetRole
+                  ? `${user.targetRole} Track · 5/5 Subsystems Online`
+                  : "Cognitive Studio · 5/5 Subsystems Online"}
+              </span>
             </div>
 
             <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-4xl">
-              Ready for your <span className="text-gradient">next round.</span>
+              {firstName ? (
+                <>
+                  Welcome back, {firstName}.{" "}
+                  <span className="text-gradient">Ready for your next round.</span>
+                </>
+              ) : (
+                <>
+                  Ready for your <span className="text-gradient">next round.</span>
+                </>
+              )}
             </h2>
 
             <p className="text-sm sm:text-base leading-relaxed text-[var(--color-text-secondary)] max-w-xl">
@@ -97,30 +145,38 @@ export default function DashboardPage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href={ROUTES.PASSPORT}
+                href={ROUTES.INTERVIEW_CANVAS("sys-design-04")}
                 className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-2)] px-5 py-3 text-sm font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-cyan-400)]/50 hover:bg-[var(--color-surface-3)]"
               >
-                <Award className="h-4 w-4 text-[var(--color-cyan-400)]" />
-                View Skill Passport
+                <Workflow className="h-4 w-4 text-[var(--color-cyan-400)]" />
+                Open Design Canvas
+              </Link>
+              <Link
+                href={ROUTES.PASSPORT}
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/80 px-4 py-3 text-sm font-medium text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-text-primary)]"
+              >
+                <Award className="h-4 w-4 text-[var(--color-accent-400)]" />
+                Skill Passport
               </Link>
             </div>
           </div>
 
-          <div className="w-full lg:w-72 shrink-0 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/80 p-5 space-y-4">
+          <div className="w-full lg:w-76 shrink-0 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/85 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[var(--color-text-tertiary)]">
                 Studio Pipeline
               </span>
               <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--color-accent-400)]">
                 <Sparkles className="h-3 w-3" />
-                5/5 Online
+                &lt;180ms RTT
               </span>
             </div>
             <div className="space-y-2.5 text-xs">
               {[
-                { label: "Audio Capture & VAD", state: "Ready" },
-                { label: "Multi-Agent Debate", state: "Standby" },
-                { label: "Design Canvas Link", state: "Synced" },
+                { label: "C1 · AudioWorklet + VAD", state: "Ready" },
+                { label: "C2 · Design Canvas", state: "Synced" },
+                { label: "C4 · LangGraph Debate", state: "3 Agents" },
+                { label: "C5 · Cognitive ML", state: "Active" },
               ].map((row) => (
                 <div key={row.label} className="flex items-center justify-between">
                   <span className="text-[var(--color-text-secondary)]">{row.label}</span>
@@ -141,10 +197,10 @@ export default function DashboardPage() {
             Performance Snapshot
           </h3>
           <Link
-            href={ROUTES.INTERVIEWS}
+            href={ROUTES.INTERVIEW_REPORT("sys-design-04")}
             className="text-xs font-medium text-[var(--color-brand-400)] hover:text-[var(--color-brand-300)] transition-colors"
           >
-            View session history →
+            Inspect latest report →
           </Link>
         </div>
 
@@ -169,7 +225,7 @@ export default function DashboardPage() {
             {
               label: "Practice Streak",
               value: "5 Days",
-              trend: "Consistent pace",
+              trend: "142 WPM optimal pace",
               icon: Flame,
               tone: "text-[var(--color-warning-400)]",
               glow: "oklch(0.84 0.18 78 / 0.24)",
@@ -177,7 +233,7 @@ export default function DashboardPage() {
             {
               label: "Passport Tier",
               value: "Level 4",
-              trend: "Intermediate+",
+              trend: "Strong Hire Signal",
               icon: Activity,
               tone: "text-[var(--color-magenta-400)]",
               glow: "oklch(0.74 0.23 324 / 0.24)",
@@ -201,6 +257,107 @@ export default function DashboardPage() {
               </GlowCard>
             );
           })}
+        </div>
+      </section>
+
+      {/* ── TELEMETRY TRAJECTORY + RECENT ACTIVITY ── */}
+      <section className="grid gap-6 lg:grid-cols-5">
+        <div className="surface-card rounded-2xl p-6 lg:col-span-3 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-[family-name:var(--font-display)] text-base font-semibold">
+                Readiness &amp; Acoustic Trajectory
+              </h3>
+              <p className="text-xs text-[var(--color-text-tertiary)]">
+                Progression across your last 6 multi-agent calibration rounds
+              </p>
+            </div>
+            <div className="inline-flex rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] p-1 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setChartMetric("readiness")}
+                className={cn(
+                  "rounded-md px-2.5 py-1 font-medium transition-colors",
+                  chartMetric === "readiness"
+                    ? "bg-[var(--color-brand-500)] text-white"
+                    : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                )}
+              >
+                Score &amp; Clarity
+              </button>
+              <button
+                type="button"
+                onClick={() => setChartMetric("pacing")}
+                className={cn(
+                  "rounded-md px-2.5 py-1 font-medium transition-colors",
+                  chartMetric === "pacing"
+                    ? "bg-[var(--color-brand-500)] text-white"
+                    : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                )}
+              >
+                WPM Pacing
+              </button>
+            </div>
+          </div>
+
+          <TrajectoryChart
+            data={trajectoryPoints}
+            primaryLabel={chartMetric === "readiness" ? "Overall Score" : "Speaking Pace (WPM)"}
+            secondaryLabel={chartMetric === "readiness" ? "Vocal Clarity" : undefined}
+            minVal={chartMetric === "readiness" ? 60 : 100}
+            maxVal={chartMetric === "readiness" ? 100 : 165}
+            unit={chartMetric === "readiness" ? "%" : " WPM"}
+          />
+        </div>
+
+        <div className="surface-card rounded-2xl p-6 lg:col-span-2 flex flex-col justify-between space-y-4">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Brain className="h-4 w-4 text-[var(--color-magenta-400)]" />
+                <h3 className="font-[family-name:var(--font-display)] text-base font-semibold">
+                  Recent Rounds &amp; AI Focus
+                </h3>
+              </div>
+              <Link
+                href={ROUTES.INTERVIEWS}
+                className="text-xs font-medium text-[var(--color-cyan-400)] hover:underline"
+              >
+                All sessions
+              </Link>
+            </div>
+
+            <div className="space-y-2.5">
+              {SAMPLE_SESSIONS.slice(0, 3).map((sess) => (
+                <Link
+                  key={sess.id}
+                  href={ROUTES.INTERVIEW_REPORT(sess.id)}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/75 p-3 transition-colors hover:border-[var(--color-cyan-400)]/45"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-[var(--color-text-primary)]">
+                      {sess.title}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[var(--color-text-tertiary)]">
+                      {sess.track} · {sess.dateLabel}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-lg border border-[var(--color-accent-400)]/30 bg-[var(--color-accent-500)]/12 px-2 py-1 font-mono text-xs font-bold text-[var(--color-accent-400)]">
+                    {sess.overallScore}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[var(--color-brand-500)]/25 bg-[var(--color-brand-500)]/10 p-3.5 text-xs">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-brand-300)]">
+              Next Recommended Drill
+            </p>
+            <p className="mt-1 text-[var(--color-text-primary)] font-medium">
+              Partitioning &amp; Split-Brain Recovery (-12% hesitation delta vs baseline)
+            </p>
+          </div>
         </div>
       </section>
 

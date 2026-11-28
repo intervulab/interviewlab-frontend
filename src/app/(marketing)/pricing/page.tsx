@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, ChevronDown, ArrowRight } from "lucide-react";
+import { Check, ChevronDown, ArrowRight, ShieldCheck, Lock, Zap } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
 import { MarketingNavbar } from "@/components/layout/marketing-navbar";
 import { MarketingFooter } from "@/components/layout/marketing-footer";
@@ -273,6 +273,65 @@ export default function PricingPage() {
             </TiltCard3D>
           ))}
         </div>
+
+        {/* Enterprise & Capability Matrix */}
+        <section className="mt-20">
+          <div className="surface-card rounded-2xl overflow-hidden">
+            <div className="border-b border-[var(--color-border-subtle)] px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="font-[family-name:var(--font-display)] text-lg font-bold">
+                  Platform Capability Matrix
+                </h2>
+                <p className="text-xs text-[var(--color-text-secondary)]">
+                  Compare individual preparation vs. Campus &amp; Enterprise cohort deployments.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-[var(--color-text-tertiary)]">
+                <span className="inline-flex items-center gap-1 text-[var(--color-accent-400)]">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  SOC2-Aligned
+                </span>
+                <span className="inline-flex items-center gap-1 text-[var(--color-cyan-400)]">
+                  <Lock className="h-3.5 w-3.5" />
+                  Zero Model Training on Audio
+                </span>
+                <span className="inline-flex items-center gap-1 text-[var(--color-brand-300)]">
+                  <Zap className="h-3.5 w-3.5" />
+                  &lt;180ms WS SLA
+                </span>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/50 text-[var(--color-text-tertiary)] font-mono uppercase">
+                    <th className="px-6 py-3.5">Capability</th>
+                    <th className="px-6 py-3.5">Starter</th>
+                    <th className="px-6 py-3.5 text-[var(--color-brand-300)]">Pro</th>
+                    <th className="px-6 py-3.5 text-[var(--color-cyan-400)]">Campus / Enterprise</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                  {[
+                    ["Monthly Mock Loops", "3 / month", "Unlimited", "Unlimited + Seat Pools"],
+                    ["LangGraph Multi-Agent Debate", "Basic", "Full 3-Agent Loop", "Custom Company Rubrics"],
+                    ["16kHz Cognitive Audio Telemetry", "Summary", "Real-Time HUD + MFCC", "Cohort + Individual Trends"],
+                    ["Component 2 Design Canvas", "Read-only", "Interactive + SPOF Audit", "Shared Faculty Review"],
+                    ["8D Skill Passport", "Baseline", "Verified Shareable Link", "Placement Admin Export"],
+                  ].map(([feature, starter, pro, campus]) => (
+                    <tr key={feature} className="hover:bg-[var(--color-surface-2)]/30 transition-colors">
+                      <td className="px-6 py-3.5 font-medium text-[var(--color-text-primary)]">{feature}</td>
+                      <td className="px-6 py-3.5 text-[var(--color-text-tertiary)]">{starter}</td>
+                      <td className="px-6 py-3.5 text-[var(--color-text-primary)] font-medium">{pro}</td>
+                      <td className="px-6 py-3.5 text-[var(--color-cyan-400)] font-medium">{campus}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
         {/* FAQ */}
         <section className="mx-auto mt-24 max-w-3xl">

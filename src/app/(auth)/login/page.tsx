@@ -1,20 +1,36 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { Suspense, useState, FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight, Eye, EyeOff, Sparkles } from "lucide-react";
 import { ROUTES } from "@/lib/constants";
+import {
+  createDemoSession,
+  createUserSession,
+  sanitizeNextPath,
+} from "@/lib/session";
 
-export default function LoginPage() {
+function LoginFormContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = sanitizeNextPath(searchParams.get("next"), ROUTES.DASHBOARD);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [oauthNotice, setOauthNotice] = useState<string | null>(null);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    router.push(ROUTES.DASHBOARD);
+    if (!email.trim()) return;
+    createUserSession({ email });
+    router.push(nextPath);
+  }
+
+  function handleDemoSignIn() {
+    createDemoSession();
+    router.push(nextPath);
   }
 
   return (
@@ -24,9 +40,18 @@ export default function LoginPage() {
           Welcome back
         </h1>
         <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
-          Sign in to continue your interview preparation.
+          Sign in to unlock your interview studio, telemetry, and Skill Passport.
         </p>
       </div>
+
+      {oauthNotice && (
+        <div
+          role="status"
+          className="mb-4 rounded-xl border border-[var(--color-cyan-400)]/30 bg-[var(--color-cyan-500)]/10 px-3.5 py-2.5 text-xs text-[var(--color-cyan-400)]"
+        >
+          {oauthNotice}
+        </div>
+      )}
 
       <form className="space-y-4" onSubmit={onSubmit}>
         <div>
@@ -60,6 +85,7 @@ export default function LoginPage() {
               id="password"
               type={showPassword ? "text" : "password"}
               required
+              minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
@@ -84,6 +110,15 @@ export default function LoginPage() {
           <span>Sign in</span>
           <ArrowRight className="h-4 w-4" />
         </button>
+
+        <button
+          type="button"
+          onClick={handleDemoSignIn}
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-cyan-400)]/30 bg-[var(--color-cyan-500)]/10 text-xs font-semibold text-[var(--color-cyan-400)] transition-colors hover:bg-[var(--color-cyan-500)]/18"
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          Sign in as Demo Candidate (1-Click)
+        </button>
       </form>
 
       <div className="my-6 flex items-center gap-3">
@@ -95,6 +130,11 @@ export default function LoginPage() {
       <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
+          onClick={() =>
+            setOauthNotice(
+              "Google OAuth binds to Component 3 / NextAuth credentials in production. Use email sign-in or 1-Click Demo above."
+            )
+          }
           className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[var(--color-border-default)] bg-[var(--color-surface-1)] text-xs font-medium text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-surface-2)]"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
@@ -107,6 +147,11 @@ export default function LoginPage() {
         </button>
         <button
           type="button"
+          onClick={() =>
+            setOauthNotice(
+              "GitHub OAuth binds to Component 3 / NextAuth credentials in production. Use email sign-in or 1-Click Demo above."
+            )
+          }
           className="flex h-10 items-center justify-center gap-2 rounded-xl border border-[var(--color-border-default)] bg-[var(--color-surface-1)] text-xs font-medium text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-surface-2)]"
         >
           <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -119,12 +164,30 @@ export default function LoginPage() {
       <p className="mt-8 text-center text-sm text-[var(--color-text-secondary)]">
         Don&apos;t have an account?{" "}
         <Link
-          href={ROUTES.REGISTER}
+          href={
+            nextPath !== ROUTES.DASHBOARD
+              ? `${ROUTES.REGISTER}?next=${encodeURIComponent(nextPath)}`
+              : ROUTES.REGISTER
+          }
           className="font-medium text-[var(--color-brand-400)] hover:text-[var(--color-brand-300)] transition-colors"
         >
           Create one
         </Link>
       </p>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="w-full max-w-sm py-12 text-center text-sm text-[var(--color-text-secondary)]">
+          Loading sign in…
+        </div>
+      }
+    >
+      <LoginFormContent />
+    </Suspense>
   );
 }

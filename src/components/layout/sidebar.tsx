@@ -1,12 +1,14 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Award,
   FileText,
   History,
   LayoutDashboard,
+  LogOut,
   Mic,
   Plus,
   Settings,
@@ -16,6 +18,12 @@ import {
 import { cn } from "@/lib/utils";
 import { ROUTES, SIDEBAR_WIDTH } from "@/lib/constants";
 import { BrandMark } from "@/components/shared/brand-mark";
+import {
+  clearUserSession,
+  getSessionUser,
+  SESSION_UPDATED_EVENT,
+  type SessionUser,
+} from "@/lib/session";
 
 const navItems = [
   { href: ROUTES.DASHBOARD, label: "Dashboard", icon: LayoutDashboard },
@@ -33,6 +41,25 @@ interface SidebarProps {
 
 export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [user, setUser] = useState<SessionUser | null>(null);
+
+  useEffect(() => {
+    const sync = () => setUser(getSessionUser());
+    queueMicrotask(sync);
+    window.addEventListener(SESSION_UPDATED_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(SESSION_UPDATED_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  function handleSignOut() {
+    clearUserSession();
+    onClose?.();
+    router.push(ROUTES.LOGIN);
+  }
 
   const content = (
     <div className="flex h-full flex-col justify-between bg-[var(--color-surface-1)]/70">
@@ -101,16 +128,26 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
       </div>
 
       <div className="border-t border-[var(--color-border-subtle)] p-4">
-        <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/75 p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[var(--color-text-primary)]">
-              Studio Workspace
-            </span>
-            <Sparkles className="h-3.5 w-3.5 text-[var(--color-cyan-400)]" />
+        <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/75 p-3.5 space-y-3">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-xs font-semibold text-[var(--color-text-primary)]">
+                {user?.name ?? "Candidate Studio"}
+              </span>
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--color-cyan-400)]" />
+            </div>
+            <p className="mt-0.5 truncate text-[11px] text-[var(--color-text-tertiary)]">
+              {user?.targetRole ?? "AudioWorklet + Multi-Agent Ready"}
+            </p>
           </div>
-          <p className="mt-1 text-[11px] text-[var(--color-text-tertiary)]">
-            AudioWorklet + Multi-Agent Ready
-          </p>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--color-border-default)] bg-[var(--color-surface-1)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-danger-500)]/40 hover:bg-[var(--color-danger-500)]/10 hover:text-[var(--color-text-primary)]"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign out
+          </button>
         </div>
       </div>
     </div>
