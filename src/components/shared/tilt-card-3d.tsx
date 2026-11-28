@@ -1,53 +1,57 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface TiltCard3DProps {
   children: React.ReactNode;
   className?: string;
   glareColor?: string;
+  tiltStrength?: number;
 }
 
-export function TiltCard3D({ children, className, glareColor = "var(--color-brand-400)" }: TiltCard3DProps) {
+export function TiltCard3D({
+  children,
+  className,
+  glareColor = "oklch(0.72 0.22 268 / 0.22)",
+  tiltStrength = 7,
+}: TiltCard3DProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
 
-  // Motion values for mouse position
   const x = useMotionValue(0);
   const y = useMotionValue(0);
 
-  // Spring physics for smooth return
-  const mouseXSpring = useSpring(x, { stiffness: 300, damping: 30 });
-  const mouseYSpring = useSpring(y, { stiffness: 300, damping: 30 });
+  const mouseXSpring = useSpring(x, { stiffness: 260, damping: 28 });
+  const mouseYSpring = useSpring(y, { stiffness: 260, damping: 28 });
 
-  // Rotate transforms (rotate up to 15 degrees)
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["10deg", "-10deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-10deg", "10deg"]);
-
-  // Glare position
-  const glareX = useTransform(mouseXSpring, [-0.5, 0.5], ["0%", "100%"]);
-  const glareY = useTransform(mouseYSpring, [-0.5, 0.5], ["0%", "100%"]);
-  const glareOpacity = useTransform(
-    mouseXSpring,
-    [-0.5, 0, 0.5],
-    [0.1, 0.3, 0.1]
+  const rotateX = useTransform(
+    mouseYSpring,
+    [-0.5, 0.5],
+    [`${tiltStrength}deg`, `-${tiltStrength}deg`]
   );
+  const rotateY = useTransform(
+    mouseXSpring,
+    [-0.5, 0.5],
+    [`-${tiltStrength}deg`, `${tiltStrength}deg`]
+  );
+
+  const glareX = useTransform(mouseXSpring, [-0.5, 0.5], ["10%", "90%"]);
+  const glareY = useTransform(mouseYSpring, [-0.5, 0.5], ["10%", "90%"]);
+  const glareBg = useMotionTemplate`radial-gradient(420px circle at ${glareX} ${glareY}, ${glareColor}, transparent 65%)`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    
-    // Normalize mouse position to range [-0.5, 0.5]
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    
-    const xPct = mouseX / width - 0.5;
-    const yPct = mouseY / height - 0.5;
-
+    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
+    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
     x.set(xPct);
     y.set(yPct);
   };
@@ -67,29 +71,25 @@ export function TiltCard3D({ children, className, glareColor = "var(--color-bran
       style={{
         rotateX,
         rotateY,
+        transformPerspective: 950,
         transformStyle: "preserve-3d",
       }}
       className={cn(
-        "relative rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] transition-colors duration-300",
-        isHovered ? "border-[var(--color-brand-500)] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)]" : "",
+        "relative rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-1)] shadow-[inset_0_1px_0_0_oklch(1_0_0_/_0.05),var(--shadow-sm)] transition-[border-color,box-shadow] duration-300",
+        isHovered &&
+          "border-[var(--color-border-strong)] shadow-[inset_0_1px_0_0_oklch(1_0_0_/_0.1),var(--shadow-md)]",
         className
       )}
     >
-      {/* ── 3D Content Wrapper ── */}
-      <div 
-        className="h-full w-full relative z-10"
-        style={{ transform: "translateZ(30px)" }}
-      >
+      <div className="relative z-10 h-full w-full" style={{ transform: "translateZ(14px)" }}>
         {children}
       </div>
 
-      {/* ── Dynamic Glare Layer ── */}
       <motion.div
-        className="pointer-events-none absolute inset-0 z-20 rounded-2xl opacity-0 transition-opacity duration-300"
+        className="pointer-events-none absolute inset-0 z-20 rounded-2xl transition-opacity duration-300"
         style={{
-          opacity: isHovered ? glareOpacity : 0,
-          background: `radial-gradient(circle at ${glareX.get()} ${glareY.get()}, ${glareColor}, transparent 60%)`,
-          mixBlendMode: "soft-light"
+          opacity: isHovered ? 1 : 0,
+          background: glareBg,
         }}
       />
     </motion.div>

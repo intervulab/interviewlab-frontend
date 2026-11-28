@@ -1,13 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { fontSans, fontDisplay } from "@/lib/fonts";
+import { fontSans, fontDisplay, fontMono } from "@/lib/fonts";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import { ToastProvider } from "@/providers/toast-provider";
-import "./globals.css";
-import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
-
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
@@ -48,12 +45,16 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  icons: {
+    icon: "/logo.jpg",
+    apple: "/logo.jpg",
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#1a1625" },
-    { media: "(prefers-color-scheme: light)", color: "#f8f7fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0d14" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -68,7 +69,14 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="dark"
-      className={cn(fontSans.variable, fontDisplay.variable, "font-sans", geist.variable)}
+      data-scroll-behavior="smooth"
+      className={cn(
+        "dark",
+        fontSans.variable,
+        fontDisplay.variable,
+        fontMono.variable,
+        "font-sans"
+      )}
       suppressHydrationWarning
     >
       <body>

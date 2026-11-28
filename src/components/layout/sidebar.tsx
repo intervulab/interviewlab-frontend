@@ -2,80 +2,141 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  Award,
+  FileText,
+  History,
+  LayoutDashboard,
+  Mic,
+  Plus,
+  Settings,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROUTES, SIDEBAR_WIDTH } from "@/lib/constants";
-import { MagneticButton } from "@/components/shared/magnetic-button";
+import { BrandMark } from "@/components/shared/brand-mark";
 
 const navItems = [
-  { href: ROUTES.DASHBOARD, label: "Dashboard", timecode: "00:00" },
-  { href: ROUTES.PRACTICE, label: "Practice", timecode: "00:15" },
-  { href: ROUTES.INTERVIEWS, label: "Interviews", timecode: "00:30" },
-  { href: ROUTES.PASSPORT, label: "Passport", timecode: "00:45" },
-  { href: ROUTES.RESUME, label: "Resume", timecode: "01:00" },
-  { href: ROUTES.SETTINGS, label: "Settings", timecode: "01:15" },
+  { href: ROUTES.DASHBOARD, label: "Dashboard", icon: LayoutDashboard },
+  { href: ROUTES.PRACTICE, label: "Practice", icon: Mic },
+  { href: ROUTES.INTERVIEWS, label: "Interviews", icon: History },
+  { href: ROUTES.PASSPORT, label: "Skill Passport", icon: Award },
+  { href: ROUTES.RESUME, label: "Resume", icon: FileText },
+  { href: ROUTES.SETTINGS, label: "Settings", icon: Settings },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+  mobileOpen?: boolean;
+  onClose?: () => void;
+}
+
+export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
 
-  return (
-    <aside
-      className="flex flex-col border-r border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] z-20 overflow-hidden"
-      style={{ width: SIDEBAR_WIDTH }}
-    >
-      {/* ── Logo Area ── */}
-      <div className="flex h-24 flex-col justify-center px-6 border-b border-[var(--color-border-subtle)] bg-[var(--color-surface-1)]">
-        <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--color-brand-500)] font-bold mb-1">
-          SYS.V1 // ONLINE
-        </span>
-        <span className="text-3xl font-black font-[family-name:var(--font-display)] uppercase tracking-tighter text-[var(--color-text-primary)]">
-          InterviewLab
-        </span>
-      </div>
-
-      {/* ── Navigation (Timecode motif) ── */}
-      <nav className="flex-1 py-6 px-4 space-y-1">
-        {navItems.map((item) => {
-          const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "group relative flex items-center justify-between rounded-lg px-4 py-4 transition-all duration-300",
-                isActive
-                  ? "bg-[var(--color-brand-500)] text-white diagonal-cut"
-                  : "text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text-primary)]"
-              )}
+  const content = (
+    <div className="flex h-full flex-col justify-between bg-[var(--color-surface-1)]/70">
+      <div>
+        <div className="flex h-16 items-center justify-between border-b border-[var(--color-border-subtle)] px-5">
+          <BrandMark href={ROUTES.DASHBOARD} size="sm" />
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close navigation"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text-primary)] lg:hidden"
             >
-              <span className={cn(
-                "text-3xl font-black uppercase font-[family-name:var(--font-display)] tracking-tighter leading-none mt-1",
-                isActive ? "" : "group-hover:translate-x-2 transition-transform duration-300"
-              )}>
-                {item.label}
-              </span>
-              <span className={cn(
-                "font-mono text-xs font-bold",
-                isActive ? "text-white/70" : "text-[var(--color-text-tertiary)]"
-              )}>
-                {item.timecode}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
 
-      {/* ── Bottom CTA ── */}
-      <div className="p-6 border-t border-[var(--color-border-subtle)] bg-[var(--color-surface-1)]">
-        <Link href={ROUTES.PRACTICE} className="block w-full">
-          <MagneticButton 
-            className="w-full bg-[var(--color-brand-600)] hover:bg-[var(--color-brand-500)] text-white shadow-[0_0_20px_oklch(0.75_0.22_140_/_0.2)] rounded-none py-5 text-sm font-bold uppercase tracking-widest diagonal-cut transition-colors"
-            magneticStrength={0.2}
+        <div className="px-4 pt-5 pb-2">
+          <Link
+            href={ROUTES.PRACTICE}
+            onClick={onClose}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--color-brand-500)] to-[var(--color-cyan-500)] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_4px_18px_oklch(0.62_0.25_268_/_0.35),inset_0_1px_0_0_oklch(1_0_0_/_0.2)] transition-all hover:brightness-110"
           >
-            Launch Core
-          </MagneticButton>
-        </Link>
+            <Plus className="h-4 w-4" />
+            New Interview
+          </Link>
+        </div>
+
+        <nav className="px-3 py-3 space-y-1" aria-label="Workspace">
+          <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]">
+            Workspace
+          </p>
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              pathname === item.href || pathname.startsWith(item.href + "/");
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onClose}
+                className={cn(
+                  "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                  isActive
+                    ? "bg-[var(--color-brand-500)]/14 text-[var(--color-text-primary)] border border-[var(--color-brand-500)]/30"
+                    : "border border-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-2)] hover:text-[var(--color-text-primary)]"
+                )}
+              >
+                <Icon
+                  className={cn(
+                    "h-4 w-4 shrink-0 transition-colors",
+                    isActive
+                      ? "text-[var(--color-cyan-400)]"
+                      : "text-[var(--color-text-tertiary)] group-hover:text-[var(--color-text-primary)]"
+                  )}
+                />
+                <span className="truncate">{item.label}</span>
+                {isActive && (
+                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[var(--color-accent-400)] shadow-[0_0_8px_var(--color-accent-400)]" />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
-    </aside>
+
+      <div className="border-t border-[var(--color-border-subtle)] p-4">
+        <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]/75 p-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[var(--color-text-primary)]">
+              Studio Workspace
+            </span>
+            <Sparkles className="h-3.5 w-3.5 text-[var(--color-cyan-400)]" />
+          </div>
+          <p className="mt-1 text-[11px] text-[var(--color-text-tertiary)]">
+            AudioWorklet + Multi-Agent Ready
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <aside
+        className="hidden lg:flex shrink-0 flex-col border-r border-[var(--color-border-subtle)] bg-[var(--color-surface-0)]"
+        style={{ width: SIDEBAR_WIDTH }}
+      >
+        {content}
+      </aside>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={onClose}
+            aria-hidden="true"
+          />
+          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-[var(--color-border-subtle)] bg-[var(--color-surface-0)] shadow-2xl">
+            {content}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
