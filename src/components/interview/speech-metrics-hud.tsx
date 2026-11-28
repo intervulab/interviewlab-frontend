@@ -17,23 +17,24 @@ export function SpeechMetricsHud({
   hesitationScore,
   confidenceScore,
 }: SpeechMetricsHudProps) {
-  // Helpers to determine color based on thresholds
   const getWpmColor = (val: number) => {
-    if (val < 110) return "var(--color-warning-500)";
-    if (val > 160) return "var(--color-danger-500)";
-    return "var(--color-brand-400)";
+    if (val === 0) return "var(--color-brand-400)";
+    if (val < 110) return "var(--color-warning-400)";
+    if (val > 165) return "var(--color-danger-400)";
+    return "var(--color-accent-400)";
   };
 
   const getBadScoreColor = (val: number) => {
-    if (val > 20) return "var(--color-danger-500)";
-    if (val > 10) return "var(--color-warning-500)";
-    return "var(--color-brand-400)";
+    if (val > 20) return "var(--color-danger-400)";
+    if (val > 10) return "var(--color-warning-400)";
+    return "var(--color-accent-400)";
   };
 
   const getGoodScoreColor = (val: number) => {
-    if (val < 60) return "var(--color-danger-500)";
-    if (val < 80) return "var(--color-warning-500)";
-    return "var(--color-brand-400)";
+    if (val === 0) return "var(--color-brand-400)";
+    if (val < 60) return "var(--color-danger-400)";
+    if (val < 80) return "var(--color-warning-400)";
+    return "var(--color-accent-400)";
   };
 
   const metrics = useMemo(
@@ -46,9 +47,9 @@ export function SpeechMetricsHud({
         text: `${wpm}`,
       },
       {
-        label: "Filler Words",
+        label: "Filler Ratio",
         value: fillerWordPercent,
-        max: 30, // 30% is max bad
+        max: 30,
         color: getBadScoreColor(fillerWordPercent),
         text: `${fillerWordPercent.toFixed(1)}%`,
       },
@@ -57,7 +58,7 @@ export function SpeechMetricsHud({
         value: hesitationScore,
         max: 100,
         color: getBadScoreColor(hesitationScore),
-        text: `${hesitationScore}/100`,
+        text: `${hesitationScore}`,
       },
       {
         label: "Confidence",
@@ -71,17 +72,20 @@ export function SpeechMetricsHud({
   );
 
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-2 gap-3">
       {metrics.map((m) => (
-        <div key={m.label} className="glass flex flex-col items-center justify-center rounded-xl p-4 text-center">
-          <div className="w-16 h-16">
+        <div
+          key={m.label}
+          className="surface-card flex flex-col items-center justify-center rounded-xl p-3.5 text-center"
+        >
+          <div className="h-16 w-16">
             <CircularProgressbar
               value={m.value}
               maxValue={m.max}
               text={m.text}
-              strokeWidth={8}
+              strokeWidth={7}
               styles={buildStyles({
-                textSize: "24px",
+                textSize: "21px",
                 pathColor: m.color,
                 textColor: "var(--color-text-primary)",
                 trailColor: "var(--color-surface-3)",
@@ -89,7 +93,7 @@ export function SpeechMetricsHud({
               })}
             />
           </div>
-          <span className="mt-3 text-[10px] font-semibold uppercase tracking-widest text-[var(--color-text-tertiary)]">
+          <span className="mt-2.5 text-[11px] font-medium text-[var(--color-text-secondary)]">
             {m.label}
           </span>
         </div>
